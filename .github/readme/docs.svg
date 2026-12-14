@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="174" height="48" viewBox="0 -2 174 48">
+  <title>Read the docs</title>
+  <style>
+    rect { fill: #fff; stroke: #dce0e5 }
+    g { color: #25272d }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #1b1b1b; stroke: #393939 }
+      g { color: #ebebeb }
+    }
+  </style>
+  <rect x="0.5" y="0.5" width="173" height="43" rx="5"/>
+  <g>
+    <path transform="translate(16 13) scale(.75)" d="M12 6Q8 3 2 4V19Q8 18 12 21Q16 18 22 19V4Q16 3 12 6V21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="44" y="27" font-family="IBM Plex Sans, Arial, sans-serif" font-size="15" font-weight="600" fill="currentColor">Read the docs</text>
+  </g>
+</svg>

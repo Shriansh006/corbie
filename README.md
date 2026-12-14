@@ -13,9 +13,9 @@
 </p>
 
 <p align="center">
-  <a href="docs/concepts/start-here/quickstart.md"><strong>Send your first email</strong></a> ·
-  <a href="#run-locally"><strong>Run locally</strong></a> ·
-  <a href="https://corbie.sh/docs/"><strong>Read the docs</strong></a>
+  <a href="docs/concepts/start-here/quickstart.md"><img src=".github/readme/send.svg" alt="Send your first email"></a>
+  <a href="#run-locally"><img src=".github/readme/local.svg" alt="Run locally"></a>
+  <a href="https://corbie.sh/docs/"><img src=".github/readme/docs.svg" alt="Read the docs"></a>
 </p>
 
 <p align="center">
@@ -29,15 +29,25 @@
   <img src=".github/readme/flow-light.webp" width="100%" alt="Corbie routes mail according to workspace settings. Outcomes include S3 archiving, event streaming, auto-replies (shown active), and delivery to recipients.">
 </picture>
 
-- **Send from your app.** Use your existing SMTP client on port 587. Corbie signs mail with DKIM,
-  manages IP warmup and throttling, and handles bounces, complaints, and suppressions.
-- **Receive mail for your domain.** Point your MX records at Corbie. An inbound listener on port 25
-  runs your routing script for each recipient.
-- **Follow each delivery.** Pull accepted messages and delivery attempts from a durable
-  [event stream](docs/concepts/webhooks-and-events/client-notification-stream.md). Signed links
-  let your app fetch the original `.eml`, including attachments.
+<p align="center">
+  Submit mail from your app on port 587 or receive it for your domain on port 25.<br>
+  Corbie handles DKIM signing, IP warmup, throttling, bounces, complaints, and suppressions.
+</p>
 
 ## Route an incoming invoice
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/scripts-dark.webp">
+  <img src=".github/readme/scripts-light.webp" width="100%" alt="Jev classifies invoice #4821 as billing mail. The script forwards a copy to the billing team and archives the original.">
+</picture>
+
+<p align="center">
+  A vendor sends an invoice to a shared inbox. A <a href="docs/concepts/routing-and-actions/routing-scripts.md">routing script</a> asks an external classifier, Jev,<br>
+  what kind of mail arrived, then forwards a copy to Finance and saves one in S3.
+</p>
+
+<details>
+<summary><strong>Try a simpler Lua script that routes by recipient address</strong></summary>
 
 Suppose your finance team wants a copy of every invoice in S3 while continuing to use its usual
 mailbox. This inbound script archives mail addressed to `billing@example.com` and relays all mail
@@ -57,6 +67,45 @@ end
 Replace `invoices` and `mailhub` with the names of your workspace’s storage integration and SMTP
 relay. The [routing guide](docs/concepts/routing-and-actions/routing-scripts.md) shows how to use
 authentication results, spam verdicts, or a decision from your own service in the same script.
+
+</details>
+
+## What happens when delivery has to wait?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/attempts-dark.webp">
+  <img src=".github/readme/attempts-light.webp" width="100%" alt="Corbie queues a message with a 250 reply. The receiving server returns 451 on the first attempt and 250 on retry.">
+</picture>
+
+<p align="center">
+  The first <code>250</code> tells your app that Corbie has queued the message.<br>
+  If the receiving server replies <code>451</code>, Corbie retries. The second <code>250</code> means that server accepted it.
+</p>
+
+### Follow each attempt
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/stream-dark.webp">
+  <img src=".github/readme/stream-light.webp" width="100%" alt="A queue of received, delivered, and deferred events waits for an app that has acknowledged 1,041 events.">
+</picture>
+
+<p align="center">
+  Your worker pulls events over a <a href="docs/concepts/webhooks-and-events/client-notification-stream.md">WebSocket</a> and acknowledges each one after processing it.<br>
+  If the worker stops mid-task, Corbie can redeliver the event within 24 hours.<br>
+  Signed links let your app fetch the original <code>.eml</code>, including attachments.
+</p>
+
+### Spot delivery trends
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/analytics-dark.webp">
+  <img src=".github/readme/analytics-light.webp" width="100%" alt="Example week with 11,764 deliveries and 312 deferrals. Deliveries peak on Friday and deferrals on Saturday.">
+</picture>
+
+<p align="center">
+  Deferrals peaked on Saturday. Was one provider responsible?<br>
+  Use the <a href="docs/concepts/deliverability/analytics.md">mail analytics API</a> to break down deferrals by recipient domain or SMTP response code.
+</p>
 
 ## Run locally
 

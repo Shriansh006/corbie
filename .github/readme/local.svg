@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="48" viewBox="0 -2 150 48">
+  <title>Run locally</title>
+  <style>
+    rect { fill: #fff; stroke: #dce0e5 }
+    g { color: #25272d }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #1b1b1b; stroke: #393939 }
+      g { color: #ebebeb }
+    }
+  </style>
+  <rect x="0.5" y="0.5" width="149" height="43" rx="5"/>
+  <g>
+    <path transform="translate(16 13) scale(.75)" d="M3 5L10 12 3 19 M12 19H22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="44" y="27" font-family="IBM Plex Sans, Arial, sans-serif" font-size="15" font-weight="600" fill="currentColor">Run locally</text>
+  </g>
+</svg>

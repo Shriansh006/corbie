@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="48" viewBox="0 -2 216 48">
+  <title>Send your first email</title>
+  <style>
+    rect { fill: #1055c9; stroke: #1055c9 }
+    g { color: #fff }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #6a9fec; stroke: #6a9fec }
+      g { color: #0d0f12 }
+    }
+  </style>
+  <rect x="0.5" y="0.5" width="215" height="43" rx="5"/>
+  <g>
+    <path transform="translate(16 13) scale(.75)" d="M2 10L22 2 14 22 10 14Z M10 14L22 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="44" y="27" font-family="IBM Plex Sans, Arial, sans-serif" font-size="15" font-weight="600" fill="currentColor">Send your first email</text>
+  </g>
+</svg>

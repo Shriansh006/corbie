@@ -1,33 +1,64 @@
-# Corbie
+<p align="center">
+  <a href="https://corbie.sh/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-dark.webp">
+      <img src=".github/readme/hero-light.webp" width="100%" alt="Corbie — An open source alternative to Amazon SES.">
+    </picture>
+  </a>
+</p>
 
-Corbie is a multi-workspace email platform: inbound and submission SMTP, scriptable routing, and
-outbound delivery, configured through one control-plane API.
+<p align="center">
+  <strong>Send and receive email over SMTP. Route each message with Lua.</strong><br>
+  Your app can pull incoming mail and delivery events even behind a firewall.
+</p>
 
-- **Inbound and submission SMTP.** An MTA listener receives mail for your domains on port 25; a
-  submission listener accepts authenticated mail from your applications on port 587.
-- **Routing scripts.** A few lines of sandboxed Lua decide what happens to each message: archive it
-  to S3, forward or relay it, reply, reject, defer, or call your own service for a decision.
-- **Outbound delivery.** Edge agents on the machines that hold your sending IPs deliver from
-  per-pool queues, with IP warmup, throttles, DKIM signing, bounce and complaint handling, and
-  suppressions.
-- **Events.** Each listener has a durable, pull-based notification stream of accepted messages and
-  delivery attempts, with signed links to the raw `.eml`.
-- **Workspaces.** Domains, listeners, credentials, scripts, and sender reputation are isolated per
-  workspace, and every resource is managed through the control-plane API.
+<p align="center">
+  <a href="docs/concepts/start-here/quickstart.md"><strong>Send your first email</strong></a> ·
+  <a href="#run-locally"><strong>Run locally</strong></a> ·
+  <a href="https://corbie.sh/docs/"><strong>Read the docs</strong></a>
+</p>
 
-Corbie is pre-release software. Interfaces may still change between releases.
+<p align="center">
+  <sub>Pre-release · Interfaces may change · <a href="LICENSE">AGPL-3.0</a></sub>
+</p>
 
-## How it is built
+## How mail moves through Corbie
 
-Every service is a subcommand of one binary, `corbie`: the control plane, the MTA, submission, the
-edge agent, and the workers that turn outcomes into events, archive copies, and feedback. They
-share PostgreSQL for configuration, NATS JetStream for the mail spool and events, ClickHouse for the
-mail ledger, and OpenBao for secrets.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/flow-dark.webp">
+  <img src=".github/readme/flow-light.webp" width="100%" alt="Apps and mail servers send mail to Corbie, which routes messages to SMTP destinations or S3 and streams events to your app.">
+</picture>
 
-[`ARCHITECTURE.md`](ARCHITECTURE.md) is the map of the code: what each package does and which way
-dependencies point. [`docs/design/delivery.md`](docs/design/delivery.md) describes the mail path.
+- **Send from your app.** Use your existing SMTP client on port 587. Corbie signs mail with DKIM,
+  manages IP warmup and throttling, and handles bounces, complaints, and suppressions.
+- **Receive mail for your domain.** Point your MX records at Corbie. An inbound listener on port 25
+  runs your routing script for each recipient.
+- **Follow each delivery.** Pull accepted messages and delivery attempts from a durable
+  [event stream](docs/concepts/webhooks-and-events/client-notification-stream.md). Signed links
+  let your app fetch the original `.eml`, including attachments.
 
-## Getting started
+## Route an incoming invoice
+
+Suppose your finance team wants a copy of every invoice in S3 while continuing to use its usual
+mailbox. This inbound script archives mail addressed to `billing@example.com` and relays all mail
+to your existing server.
+
+```lua
+local deps = { storage = { "invoices" }, relay = { "mailhub" } }
+
+function handle(mail, corbie)
+  if mail.envelope.rcpt == "billing@example.com" then
+    corbie.archive:s3{ ref = "invoices", key = mail.message.ref .. ".eml" }
+  end
+  return corbie.relay:smtp{ ref = "mailhub" }
+end
+```
+
+Replace `invoices` and `mailhub` with the names of your workspace’s storage integration and SMTP
+relay. The [routing guide](docs/concepts/routing-and-actions/routing-scripts.md) shows how to use
+authentication results, spam verdicts, or a decision from your own service in the same script.
+
+## Run locally
 
 You need the Go toolchain pinned in [`go.mod`](go.mod), `make`, and Docker or Podman for the
 integration tests and images. `make generate` installs the remaining pinned tools it needs.
@@ -42,7 +73,21 @@ make test       # unit tests with the race detector
 and delivery. [`deploy/local/README.md`](deploy/local/README.md) lists what it needs and how to use
 it. `make help` lists every target.
 
-## Container image
+### Under the hood
+
+Each workspace has its own domains, listeners, credentials, scripts, and sender reputation.
+The [control-plane API](openapi/) manages these resources.
+
+Every service is a subcommand of one binary, `corbie`: the control plane, the MTA, submission, the
+edge agent, and the workers that turn outcomes into events, archive copies, and feedback. They
+share PostgreSQL for configuration, NATS JetStream for the mail spool and events, ClickHouse for the
+mail ledger, and OpenBao for secrets.
+
+[`ARCHITECTURE.md`](ARCHITECTURE.md) is the map of the code: what each package does and which way
+dependencies point. [`docs/design/delivery.md`](docs/design/delivery.md) describes the mail path.
+
+<details>
+<summary><strong>Container images and signature verification</strong></summary>
 
 Each commit to `main` publishes `ghcr.io/synqronlabs/corbie:main` for linux/amd64 and linux/arm64,
 and each release tags that image with its version (`v0.3.0`, …) and `latest`. Images carry an
@@ -55,20 +100,17 @@ cosign verify ghcr.io/synqronlabs/corbie:<tag> \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
-## Documentation
+</details>
 
-- [`docs/README.md`](docs/README.md): the user documentation, starting with the concepts,
-  guides, and references.
-- [`openapi/`](openapi/): the control-plane API contract.
-- [`docs/reference/routing-scripts.md`](docs/reference/routing-scripts.md): every fact, effect,
-  helper, and limit available to a routing script.
-- [`docs/style.md`](docs/style.md): the code conventions the checks enforce.
+## Explore the project
 
-## Contributing and security
+| I want to… | Start here |
+| --- | --- |
+| Integrate an app | [Official SDKs](docs/README.md) · [Sending guides](docs/guides/README.md) |
+| Write a routing script | [Facts, effects, helpers, and limits](docs/reference/routing-scripts.md) |
+| Understand delivery | [SMTP extensions](docs/concepts/sending-and-receiving/smtp-extensions.md) · [Deliverability](docs/concepts/deliverability/README.md) |
+| Contribute a change | [Contributing](CONTRIBUTING.md) · [Code conventions](docs/style.md) |
 
-[`CONTRIBUTING.md`](CONTRIBUTING.md) explains how to propose a change. Report vulnerabilities
-privately as described in [`SECURITY.md`](SECURITY.md), never in a public issue.
+Report vulnerabilities privately through the [security policy](SECURITY.md).
 
-## License
-
-Corbie is licensed under the GNU Affero General Public License, version 3. See [`LICENSE`](LICENSE).
+Corbie is licensed under the [GNU Affero General Public License, version 3](LICENSE).

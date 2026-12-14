@@ -26,7 +26,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/flow-dark.webp">
-  <img src=".github/readme/flow-light.webp" width="100%" alt="Apps and mail servers send mail to Corbie, which routes messages to SMTP destinations or S3 and streams events to your app.">
+  <img src=".github/readme/flow-light.webp" width="100%" alt="Corbie routes mail according to workspace settings. Outcomes include S3 archiving, event streaming, auto-replies (shown active), and delivery to recipients.">
 </picture>
 
 - **Send from your app.** Use your existing SMTP client on port 587. Corbie signs mail with DKIM,
